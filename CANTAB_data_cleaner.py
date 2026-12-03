@@ -33,7 +33,7 @@ IDs_correction_rules = [
     }
 ]
 
-# Define a function to TBA
+# Define a function to change IDs type to string
 def normalize_ids(value: str) -> str:
     return (
         str(value)
@@ -42,7 +42,7 @@ def normalize_ids(value: str) -> str:
         .replace(" ", "")
     )
 
-# Define a function to TBA
+# Define a function to apply the corrections on participants' IDs
 def apply_correct_id(df, id_col='new subject ID', date_col='Visit Start (Local)', date_format='%Y.%m.%d %H:%M:%S'):
     df = df.copy()
     
