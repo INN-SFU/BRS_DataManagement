@@ -1,5 +1,6 @@
 import pandas as pd
 import sys
+import re
 
 # Ensure the script has the necessary command-line arguments
 if len(sys.argv) < 3:
@@ -77,6 +78,13 @@ def apply_correct_id(df, id_col='new subject ID', date_col='Visit Start (Local)'
 
     return df
 
+# Define a function to check if a participant ID follows the correct format
+def is_valid_participant_id(participant_id):
+    # Ensure the ID is a string and matches the correct format
+    if isinstance(participant_id, str):  # Only apply the regex if it's a string
+        return bool(re.match(r'^[0-1]\d{3}$', participant_id))
+    return False
+
 try:
 
     file_path = folder_path + '/' + file_name
@@ -117,6 +125,9 @@ try:
     print(f"After removing excluded participant IDs: {len(df_cleaned)}")
 
     df_nodups = df_cleaned.drop_duplicates(subset='new subject ID', keep='last', inplace=False)
+
+    # Remove rows with invalid participant IDs
+    df_nodups = df_nodups[df_nodups.iloc[:, 5].apply(is_valid_participant_id)]  # Column 3 is index 2 in Python
 
     # Save the cleaned data back to the same CSV file (overwrite the original)
     tsv_path = file_path.replace('.csv', '.tsv')

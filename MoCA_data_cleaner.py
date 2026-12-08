@@ -14,11 +14,89 @@ file_name = sys.argv[2]
 IDs_correction_rules = [
 
     {
+        "wrong_id": "-",
+        "correct_id": "BRS0174",
+        "registered_date": "05/08/2025",
+        "reason": "MoCA app did not register the ID",
+    },
+
+    {
+        "wrong_id": "-",
+        "correct_id": "BRS0194",
+        "registered_date": "26-05-2025",
+        "reason": "MoCA app did not register the ID",
+    },
+
+    {
+        "wrong_id": "-",
+        "correct_id": "BRS0198",
+        "registered_date": "27-05-2025",
+        "reason": "MoCA app did not register the ID",
+    },
+
+    {
+        "wrong_id": "-",
+        "correct_id": "BRS0241",
+        "registered_date": "16-06-2025",
+        "reason": "MoCA app did not register the ID",
+    },
+
+    {
+        "wrong_id": "-",
+        "correct_id": "BRS0243",
+        "registered_date": "18-06-2025",
+        "reason": "MoCA app did not register the ID",
+    },
+
+    {
+        "wrong_id": "-",
+        "correct_id": "BRS0277",
+        "registered_date": "30-06-2025",
+        "reason": "MoCA app did not register the ID",
+    },
+
+    {
+        "wrong_id": "-",
+        "correct_id": "BRS0469",
+        "registered_date": "29-10-2025",
+        "reason": "MoCA app did not register the ID",
+    },
+
+    {
+        "wrong_id": "-",
+        "correct_id": "BRS0478",
+        "registered_date": "11/12/2025",
+        "reason": "MoCA app did not register the ID",
+    },
+
+    {
+        "wrong_id": "-",
+        "correct_id": "BRS0550",
+        "registered_date": "16-12-2025",
+        "reason": "MoCA app did not register the ID",
+    },
+
+    {
+        "wrong_id": "BRS0533",
+        "correct_id": "BRS0553",
+        "registered_date": "12/12/2025",
+        "reason": "MoCA app did not register the ID",
+    },
+
+    {
+        "wrong_id": "-",
+        "correct_id": "BRS0714",
+        "registered_date": "17-07-2026",
+        "reason": "MoCA app did not register the ID",
+    },
+
+    {
         "wrong_id": "BRS0922",
         "correct_id": "BRS0928",
         "registered_date": "09/03/2026",
         "reason": "Typo in registered ID",
     }
+    
 ]
 
 # Function to standardize date field from MoCA csv file
@@ -79,7 +157,7 @@ def apply_correct_id(df, id_col='Institute File number', date_col='Test Upload D
 def is_valid_participant_id(participant_id):
     # Ensure the ID is a string and matches the correct format
     if isinstance(participant_id, str):  # Only apply the regex if it's a string
-        return bool(re.match(r'^BRS\d{4}$', participant_id))
+        return bool(re.match(r'^BRS[0-1]\d{3}$', participant_id))
     return False
 
 try: 
@@ -89,6 +167,8 @@ try:
     # Read the CSV file into a pandas DataFrame
     file_path = folder_path + '/' + file_name
     df = pd.read_csv(file_path)
+
+    print(df[df['Institute File number'] == '-'])
 
     # Apply functon to your date column
     df['Test Upload Date'] = df['Test Upload Date'].apply(parse_mixed_date)
@@ -115,7 +195,7 @@ try:
     export_df = export_df.drop(columns=export_df.columns[39:])
 
     # List of IDs to be removed
-    excluded_IDs = ['BRS0197', 'BRS0307', 'BRS0376', 'BRS0795', 'BRS0838']
+    excluded_IDs = ['BRS0000', 'BRS1234','BRS0197', 'BRS0307', 'BRS0376', 'BRS0707', 'BRS0795', 'BRS0838']
 
     # Remove rows that match with excluded IDs
     export_df = export_df[~export_df['Institute File number'].isin(excluded_IDs)].reset_index(drop=True)
