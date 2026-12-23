@@ -16,16 +16,16 @@ IDs_correction_rules = [
     {
         "wrong_id": 'BRS0012',
         "correct_id":'BRS0011',
-        "registered_date": "02/12/2024",
-        "recorded_date": "",
+        "registered_date": "",
+        "recorded_date": "12/02/2024 13:07:33",
         "reason": "Typo in registered ID",
     },
 
     {
         "wrong_id": 'BRS0072',
         "correct_id":'BRS0074',
-        "registered_date": "27/02/2025",
-        "recorded_date": "",
+        "registered_date": "",
+        "recorded_date": "02/27/2025 11:37:56",
         "reason": "Typo in registered ID",
     },
 
@@ -83,6 +83,14 @@ IDs_correction_rules = [
         "registered_date": "",
         "recorded_date": "09/02/2026  12:52:28",
         "reason": "Typo in registered ID",
+    },
+
+    {
+        "wrong_id": 'BRS0000',
+        "correct_id":'BRS0569',
+        "registered_date": "",
+        "recorded_date": "01/20/2026  17:14:36",
+        "reason": "Typo in registered ID",
     }
 ]
 
@@ -105,7 +113,7 @@ def apply_correct_id(df, id_col='QID1', date_col='QID2', date_format='%d/%m/%Y',
 
     df["id_resolution_reason"] = "original"
 
-    df[date_col] = pd.to_datetime(df[date_col], dayfirst=True, errors="coerce").dt.normalize()
+    #df[date_col] = pd.to_datetime(df[date_col], dayfirst=True, errors="coerce").dt.normalize()
 
     df[Rdate_col] = pd.to_datetime(df[Rdate_col], errors="coerce")
 
@@ -133,7 +141,7 @@ def apply_correct_id(df, id_col='QID1', date_col='QID2', date_format='%d/%m/%Y',
         df.loc[mask, "fixed_id"] = normalize_ids(rule["correct_id"])
         df.loc[mask, "id_resolution_reason"] = rule["reason"]
 
-    df[date_col] = df[date_col].dt.strftime(date_format)
+    # df[date_col] = df[date_col].dt.strftime(date_format)
 
     return df
 
@@ -141,7 +149,7 @@ def apply_correct_id(df, id_col='QID1', date_col='QID2', date_format='%d/%m/%Y',
 def is_valid_participant_id(participant_id):
     # Ensure the ID is a string and matches the correct format
     if isinstance(participant_id, str):  # Only apply the regex if it's a string
-        return bool(re.match(r'^BRS\d{4}$', participant_id))
+        return bool(re.match(r'^BRS[0-1]\d{3}$', participant_id))
     return False
 
 try:
@@ -161,7 +169,7 @@ try:
     export_df = export_df.drop(columns=['raw_id','fixed_id', 'id_resolution_reason'])
 
     # List of IDs to be excluded
-    excluded_IDs = ['BRS0197', 'BRS0307', 'BRS0376']
+    excluded_IDs = ['BRS0197', 'BRS0307', 'BRS0376', 'BRS1004', 'BRS1900']
 
     # Remove rows with invalid participant IDs
     export_df = export_df[export_df.iloc[:, 10].apply(is_valid_participant_id)]  # Column 11 is index 10 in Python
@@ -184,6 +192,8 @@ try:
 
     clean_df = export_df.sort_values(["QID1", "Progress", "RecordedDate"], ascending=[True, True, True]).drop_duplicates("QID1", keep="last")
 
+    clean_df = clean_df.drop(columns=clean_df.columns[:10])
+    
     # Save cleaned data to a new TSV file with UTF-8 encoding
     output_file = file_path.replace(".csv", ".tsv")
     clean_df.to_csv(output_file, sep="\t", index=False, encoding="utf-8")
